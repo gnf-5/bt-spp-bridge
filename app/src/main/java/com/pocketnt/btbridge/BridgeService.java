@@ -311,7 +311,15 @@ public class BridgeService extends Service {
                     throw new IOException("蓝牙未开启");
                 }
                 BluetoothDevice device = adapter.getRemoteDevice(address);
-                adapter.cancelDiscovery();
+                                BluetoothDevice device = adapter.getRemoteDevice(address);
+                // cancelDiscovery() 需要 BLUETOOTH_SCAN 权限；本 App 只申请了 BLUETOOTH_CONNECT，
+                // 没有扫描权限时会抛 SecurityException，忽略即可（本 App 自己也从不发起扫描）。
+                try {
+                    adapter.cancelDiscovery();
+                } catch (SecurityException ignored) {
+                    // 忽略：没有扫描权限
+                }
+
 
                 socket = device.createRfcommSocketToServiceRecord(SPP_UUID);
                 try {
